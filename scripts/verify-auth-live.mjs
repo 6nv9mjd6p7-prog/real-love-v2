@@ -100,6 +100,23 @@ async function main() {
   assert.equal(sessionState.accountAccess, "not-verified");
   console.log("PASS: authenticated session is not privileged application access");
 
+  const ownOnboarding = await endpoint("/api/account/onboarding", { cookie: sessionCookies });
+  expectStatus(ownOnboarding, 200, "real member can read their own onboarding state");
+  assert.equal((await ownOnboarding.json()).status, "onboarding");
+
+  const forgedOwner = await endpoint("/api/account/onboarding", {
+    method: "PATCH", cookie: sessionCookies,
+    json: { display_name: "Test User", user_id: "00000000-0000-4000-8000-000000000000" },
+  });
+  expectStatus(forgedOwner, 400, "browser cannot choose a different owner");
+
+  const activationBeforeProfile = await endpoint("/api/account/activate", {
+    method: "POST", cookie: sessionCookies,
+  });
+  expectStatus(activationBeforeProfile, 400, "real member cannot activate incomplete profile");
+
+
+
   const refreshOnly = sessionCookies.split("; ").find(value => value.startsWith("real-love-refresh="));
   assert.ok(refreshOnly, "Missing refresh cookie for session test");
   const refreshed = await endpoint("/api/auth/session", { cookie: refreshOnly });
