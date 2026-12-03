@@ -105,8 +105,7 @@ begin
       on conflict (user_id) do update set display_name=excluded.display_name;
   end if;
   if p_date_of_birth is not null then
-    if p_date_of_birth > (current_date - interval '18 years')::date
-      or p_date_of_birth < date '1900-01-01' then
+    if p_date_of_birth > (current_date - interval '18 years')::date then
       raise exception 'Invalid adult date of birth' using errcode = '22023';
     end if;
     insert into app_private.profile_private(user_id,date_of_birth)
