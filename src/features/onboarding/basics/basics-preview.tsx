@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Card, Notice } from "@/components/ui";
 import { BasicsForm } from "./basics-form";
 
 export function BasicsPreview() {
+  const router = useRouter();
   const [completed, setCompleted] = useState(false);
   if (completed) {
     return (
@@ -19,5 +21,5 @@ export function BasicsPreview() {
       </section>
     );
   }
-  return <BasicsForm onBack={() => { window.location.assign("/ui-kit"); }} onContinue={() => setCompleted(true)} />;
+  return <BasicsForm onBack={() => router.push("/ui-kit")} onContinue={() => setCompleted(true)} />;
 }
