@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-const devUrl = "http://127.0.0.1:3187";
-const prodUrl = "http://127.0.0.1:3188";
+const devUrl = "http://localhost:3187";
+const prodUrl = "http://localhost:3188";
 const artifactDir = "verification-logs/frontend-browser";
 mkdirSync(artifactDir, { recursive: true });
 
