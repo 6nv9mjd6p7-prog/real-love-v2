@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
-const origin = process.env.V2_APP_ORIGIN ?? "http://127.0.0.1:3000";
+const origin = process.env.V2_APP_ORIGIN ?? "http://localhost:3000";
 const mail = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
 const email = `v2-auth-${randomUUID()}@example.test`;
 const originalPassword = "FoundationOnlyPassword!2026";
