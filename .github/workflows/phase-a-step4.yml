@@ -113,7 +113,9 @@ jobs:
           export MAILPIT_URL="${MAILPIT_URL:-http://127.0.0.1:54324}"
           TEST_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
           test -n "$TEST_PUBLISHABLE_KEY"
-          SUPABASE_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="$TEST_PUBLISHABLE_KEY" npm run start -- -p 3000 >/tmp/v2-next-start.log 2>&1 &
+          export SUPABASE_URL="$API_URL"
+          export SUPABASE_PUBLISHABLE_KEY="$TEST_PUBLISHABLE_KEY"
+          npm run start -- -p 3000 >/tmp/v2-next-start.log 2>&1 &
           NEXT_PID=$!
           trap 'kill "$NEXT_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
@@ -122,6 +124,7 @@ jobs:
           done
           curl --fail --silent --output /dev/null "$V2_APP_ORIGIN"
           node scripts/verify-auth-live.mjs 2>&1 | tee verification-logs/13-auth-live.log
+          node scripts/verify-account-isolation-live.mjs 2>&1 | tee verification-logs/15-two-user-api-isolation.log
 
       - name: Upload PostgreSQL and build evidence
         if: always()
