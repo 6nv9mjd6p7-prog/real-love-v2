@@ -34,7 +34,9 @@ function expectStatus(response, expected, label) {
 async function mailToken(fragment) {
   // The ephemeral Mailpit inbox contains only this run's test emails.
   for (let attempt = 0; attempt < 24; attempt++) {
-    const response = await fetch(new URL("/view/latest.html", mail), {
+    const inboxUrl = new URL("/view/latest.html", mail);
+    inboxUrl.searchParams.set("query", `to:${email}`);
+    const response = await fetch(inboxUrl, {
       cache: "no-store", signal: AbortSignal.timeout(5000),
     });
     if (response.ok) {
