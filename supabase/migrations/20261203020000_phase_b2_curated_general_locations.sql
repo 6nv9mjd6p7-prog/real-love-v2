@@ -1,5 +1,6 @@
 -- Phase B2: curated Natural Earth populated places (scalerank <= 6).
 -- Source: https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_populated_places_simple.geojson
+-- Pinned source Git blob SHA: 4da9c6b27b5cd41d7c930ea9cd0c1f84548b65fb
 -- Natural Earth public domain: https://www.naturalearthdata.com/about/terms-of-use/
 -- Derived 2442 distinct city/general-area entries; city centers rounded to 0.001 degrees.
 -- This is a geographic catalog, NOT user position data. Reference points do not identify homes.
