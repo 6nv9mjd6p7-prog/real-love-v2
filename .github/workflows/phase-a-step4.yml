@@ -83,6 +83,11 @@ jobs:
           set -o pipefail
           psql -X -v ON_ERROR_STOP=1 "$LOCAL_DATABASE_URL" -f review/TEST_OWNERSHIP_IMMUTABILITY.sql 2>&1 | tee verification-logs/07-ownership.log
 
+      - name: Verify Step 5 onboarding authorization and activation
+        run: |
+          set -o pipefail
+          psql -X -v ON_ERROR_STOP=1 "$LOCAL_DATABASE_URL" -f review/TEST_STEP5_ONBOARDING_RPCS.sql 2>&1 | tee verification-logs/14-onboarding-sql.log
+
       - name: Install exactly from committed lockfile
         run: |
           set -o pipefail
