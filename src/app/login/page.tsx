@@ -54,6 +54,7 @@ export default function LoginPage() {
         {error && <p role="alert" className="form-error">{error}</p>}
         {message && <p role="status" className="form-success">{message}</p>}
         <p><Link href="/register">Create an account</Link></p>
+        <p><Link href="/forgot-password">Forgot your password?</Link></p>
       </div>
     </main>
   );
