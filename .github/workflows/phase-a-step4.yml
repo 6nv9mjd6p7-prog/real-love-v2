@@ -101,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           # Credentials remain only in runner-local memory/files; never upload or print.
-          supabase status --env --output-format text > /tmp/v2-stack.env
+          supabase status -o env > /tmp/v2-stack.env
           source /tmp/v2-stack.env
           test -n "${API_URL:-}"
           export V2_APP_ORIGIN="http://127.0.0.1:3000"
