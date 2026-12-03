@@ -6,11 +6,11 @@ import { authHeaders } from "@/lib/auth/response";
 export const runtime = "nodejs";
 
 const dateOfBirth = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const ids = z.array(z.number().int().positive().safe()).max(1000);
+const ids = z.array(z.number().int().positive().max(Number.MAX_SAFE_INTEGER)).max(1000);
 const update = z.object({
   display_name: z.string().trim().min(1).max(80).optional(),
   date_of_birth: dateOfBirth.optional(),
-  location_id: z.number().int().positive().safe().optional(),
+  location_id: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(),
   interest_ids: ids.optional(),
   topic_ids: ids.optional(),
 }).strict().refine(data => Object.keys(data).length > 0);
