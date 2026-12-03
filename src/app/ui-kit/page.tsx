@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import {
   Avatar, Button, Card, CardTitle, Chip, EmptyState, LoadingState, Notice,
   TextAreaField, TextField,
@@ -12,6 +13,7 @@ export default function UIComponentPreview() {
       <p className="eyebrow">LOCAL PREVIEW ONLY</p>
       <h1 className="rl-section-title">Real Love V2 · Shared UI</h1>
       <p className="rl-muted">Illustrative components, not real members or a functioning social feed. Visual tokens await full Chat 02 reconciliation.</p>
+      <p><Link href="/onboarding/basics">Try the Basics onboarding preview</Link></p>
 
       <Card className="rl-stack">
         <CardTitle>Buttons</CardTitle>
