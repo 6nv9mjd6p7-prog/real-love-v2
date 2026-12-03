@@ -67,6 +67,20 @@ async function main(){
   expect(await request('/api/account/onboarding'),401,'anonymous account access denied');
   expect(await request('/api/account/onboarding',{cookie:'real-love-access=invalid'}),401,'invalid access token denied');
   expect(await request('/api/account/catalog',{cookie:'real-love-access=invalid'}),401,'invalid token catalog denied');
+  const firstProgress=await request('/api/account/progress',{cookie:a.cookie});
+  expect(firstProgress,200,'User A reads own derived progress');
+  assert.equal((await firstProgress.json()).current_step,'identity');
+  const changed=await request('/api/account/progress',{
+    method:'PATCH',cookie:a.cookie,json:{step:'interests'},
+  });
+  expect(changed,200,'User A updates own progress pointer');
+  assert.equal((await changed.json()).current_step,'interests');
+  const secondProgress=await request('/api/account/progress',{cookie:b.cookie});
+  expect(secondProgress,200,'User B reads independent progress');
+  assert.equal((await secondProgress.json()).current_step,'identity');
+  expect(await request('/api/account/progress',{
+    method:'PATCH',cookie:b.cookie,json:{step:'interests',user_id:'00000000-0000-4000-8000-000000000001'},
+  }),400,'User B cannot choose another progress owner');
   const catalogResponse=await request('/api/account/catalog',{cookie:a.cookie});
   expect(catalogResponse,200,'catalog accessible to verified user');
   const c=await catalogResponse.json();
@@ -97,10 +111,14 @@ async function main(){
   const activation=await request('/api/account/activate',{method:'POST',cookie:a.cookie});
   expect(activation,200,'eligible Member A activated');
   assert.equal((await activation.json()).status,'active');
+  expect(await request('/api/account/progress',{
+    method:'PATCH',cookie:a.cookie,json:{step:'identity'},
+  }),403,'active member cannot rewrite onboarding step');
   for(const status of ['restricted','suspended','banned']){
     fixture('review/SET_STEP5_TEST_ACCOUNT_STATUS.sql',{status,email:b.email});
     for(const [method,path] of [['GET','/api/account/onboarding'],['GET','/api/account/catalog'],
-      ['PATCH','/api/account/onboarding'],['POST','/api/account/activate']]){
+      ['PATCH','/api/account/onboarding'],['POST','/api/account/activate'],
+      ['GET','/api/account/progress'],['PATCH','/api/account/progress']]){
       const res=await request(path,{method,cookie:b.cookie,
         ...(method==='PATCH'?{json:{display_name:'Forbidden'}}:{})});
       expect(res,403,status+' account denied '+method+' '+path);
