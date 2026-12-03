@@ -191,7 +191,12 @@ async function main() {
     chrome?.kill("SIGTERM");
     stop(dev);
     stop(prod);
-    rmSync(profileDir, { recursive: true, force: true });
+    try {
+      rmSync(profileDir, { recursive: true, force: true, maxRetries: 12, retryDelay: 200 });
+    } catch {
+      // The runner is ephemeral; Chrome can still flush profile files after SIGTERM.
+      console.warn("Temporary Chrome profile cleanup deferred to CI runner shutdown.");
+    }
   }
 }
 
