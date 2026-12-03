@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 const noStore = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
 
 function outcome(request: NextRequest, success: boolean) {
-  const target = success ? "/login?password_reset=1" : "/forgot-password?reset_error=1";
+  const target = success ? "/reset-password/success" : "/reset-password/error";
   return NextResponse.redirect(new URL(target, request.nextUrl.origin), { status: 303, headers: noStore });
 }
 
