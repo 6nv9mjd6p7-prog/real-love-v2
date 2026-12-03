@@ -30,7 +30,9 @@ test("session endpoint validates remote Auth user and withholds account access",
   const route = read("src/app/api/auth/session/route.ts");
   assert.match(route, /\/auth\/v1\/user/);
   assert.match(route, /accountAccess: "not-verified"/);
-  assert.match(route, /"Cache-Control"/);
+  const headers = read("src/lib/auth/response.ts");
+  assert.match(route, /headers: authHeaders/);
+  assert.match(headers, /"Cache-Control": "no-store"/);
 });
 
 test("logout is origin-checked and clears both credentials", () => {
