@@ -120,7 +120,7 @@ async function main(){
       ['PATCH','/api/account/onboarding'],['POST','/api/account/activate'],
       ['GET','/api/account/progress'],['PATCH','/api/account/progress']]){
       const res=await request(path,{method,cookie:b.cookie,
-        ...(method==='PATCH'?{json:{display_name:'Forbidden'}}:{})});
+        ...(method==='PATCH'?{json:path.endsWith('/progress')?{step:'identity'}:{display_name:'Forbidden'}}:{})});
       expect(res,403,status+' account denied '+method+' '+path);
     }
     assert.equal((await own(a)).display_name,'Verified Member A');
