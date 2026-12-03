@@ -26,7 +26,7 @@ insert into public.interests(slug,label) values ('music','Music'),('philosophy',
 insert into public.topics(slug,label) values ('ethics','Ethics');
 
 insert into public.profiles(user_id,display_name,location_id)
-values ('a1000000-0000-4000-8000-000000000001','User A',(select id from public.general_locations where locality='Austin'));
+values ('a1000000-0000-4000-8000-000000000001','User A',(select id from public.general_locations where country_code='US' and region='TX' and locality='Austin'));
 insert into app_private.profile_private(user_id,date_of_birth) values ('a1000000-0000-4000-8000-000000000001',current_date - interval '17 years');
 insert into public.user_interests(user_id,interest_id)
 select 'a1000000-0000-4000-8000-000000000001',id from public.interests;
@@ -61,7 +61,7 @@ end $$;
 
 -- Negative: no registration eligibility in CA.
 insert into public.profiles(user_id,display_name,location_id)
-values ('b2000000-0000-4000-8000-000000000002','User B',(select id from public.general_locations where locality='Toronto'));
+values ('b2000000-0000-4000-8000-000000000002','User B',(select id from public.general_locations where country_code='CA' and region='ON' and locality='Toronto'));
 -- User B's valid DOB was inserted before the missing-profile negative test.
 insert into public.user_interests(user_id,interest_id) select 'b2000000-0000-4000-8000-000000000002',id from public.interests;
 insert into public.user_topics(user_id,topic_id) select 'b2000000-0000-4000-8000-000000000002',id from public.topics;
@@ -76,7 +76,7 @@ do $$ begin
 end $$;
 
 -- Negative: unresolved reference despite a location id.
-update public.profiles set location_id=(select id from public.general_locations where locality='Unknown') where user_id='b2000000-0000-4000-8000-000000000002';
+update public.profiles set location_id=(select id from public.general_locations where country_code='US' and region='TX' and locality='Unknown') where user_id='b2000000-0000-4000-8000-000000000002';
 do $$ begin
  begin
   perform app_private.complete_onboarding('b2000000-0000-4000-8000-000000000002');
@@ -90,7 +90,7 @@ end $$;
 -- Negative: two interests (must have at least three).
 delete from public.user_interests where user_id='b2000000-0000-4000-8000-000000000002'
  and interest_id=(select id from public.interests where slug='science');
-update public.profiles set location_id=(select id from public.general_locations where locality='Austin')
+update public.profiles set location_id=(select id from public.general_locations where country_code='US' and region='TX' and locality='Austin')
  where user_id='b2000000-0000-4000-8000-000000000002';
 do $$ begin
  begin
@@ -129,7 +129,7 @@ end $$;
 -- Negative: invalid reference coordinates; this should be rejected by CHECK.
 do $$ begin
  begin
-  update public.general_locations set reference_latitude=91 where locality='Austin';
+  update public.general_locations set reference_latitude=91 where country_code='US' and region='TX' and locality='Austin';
   raise exception 'FAIL: invalid latitude accepted';
  exception when check_violation then null;
  end;
