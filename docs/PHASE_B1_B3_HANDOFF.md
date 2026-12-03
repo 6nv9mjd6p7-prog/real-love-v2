@@ -66,8 +66,21 @@ All numeric IDs must come from the catalog. Never use sample IDs above in produc
 - After activation, do not use the onboarding PATCH for profile editing. Phase B5 adds an approved separate edit pathway.
 - Do not implement Discover matching/filters/ranking in Phase B. Later B8 adds a gated empty shell.
 
-## Remaining B2 catalog provisioning work
-The SQL foundation defines `public.general_locations` as a curated list of trusted general areas. B1 does not create or invent geocoded locality records. Before labeling B2 complete, add a reviewed, provenance-backed general locality dataset through a separate versioned seed/migration with coverage clearly disclosed and no precise address collection. The API currently returns only the records already provided in that catalog.
+## B2 catalog provisioning update
+
+The trusted curated general-location import is now committed in
+`supabase/migrations/20261203020000_phase_b2_curated_general_locations.sql`.
+It includes 2,442 selected Natural Earth localities in 209 country codes, with
+coarse published city-center reference coordinates. Coverage is selective,
+not exhaustive. Details and source provenance:
+`docs/PHASE_B2_LOCATION_CATALOG.md`.
+
+**Country registration remains disabled unless separately enabled by authorized
+country-eligibility configuration.** The frontend may see an empty locations
+list until that configuration is approved. Do not invent locations, claim
+worldwide completeness or silently enable countries.
+
+B2 runtime verification is still pending after this code change.
 
 ## Verification
 - PostgreSQL tests for stage pointer, invalid step, account locking and activation independence.
