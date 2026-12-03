@@ -104,7 +104,7 @@ jobs:
           supabase status -o env > /tmp/v2-stack.env
           source /tmp/v2-stack.env
           test -n "${API_URL:-}"
-          export V2_APP_ORIGIN="http://127.0.0.1:3000"
+          export V2_APP_ORIGIN="http://localhost:3000"
           export MAILPIT_URL="${MAILPIT_URL:-http://127.0.0.1:54324}"
           TEST_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
           test -n "$TEST_PUBLISHABLE_KEY"
