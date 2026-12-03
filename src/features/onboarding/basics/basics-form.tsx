@@ -99,6 +99,7 @@ export function BasicsForm({ onBack, onContinue, initialValues = EMPTY_BASICS }:
             <TextField
               ref={localityRef} id="basics-locality" name="locality"
               label="City or general area" autoComplete="address-level2" required
+              description="Use a city or general area, not a street address."
               placeholder="City or area" value={values.locality} error={errors.locality}
               onChange={event => updateField("locality", event.target.value)}
             />
