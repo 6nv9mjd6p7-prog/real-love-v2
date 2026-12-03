@@ -88,6 +88,11 @@ jobs:
           set -o pipefail
           psql -X -v ON_ERROR_STOP=1 "$LOCAL_DATABASE_URL" -f review/TEST_STEP5_ONBOARDING_RPCS.sql 2>&1 | tee verification-logs/14-onboarding-sql.log
 
+      - name: Verify Phase B2 curated general-location catalog
+        run: |
+          set -o pipefail
+          psql -X -v ON_ERROR_STOP=1 "$LOCAL_DATABASE_URL" -f review/TEST_PHASE_B2_CATALOG.sql 2>&1 | tee verification-logs/16-b2-location-catalog.log
+
       - name: Install exactly from committed lockfile
         run: |
           set -o pipefail
