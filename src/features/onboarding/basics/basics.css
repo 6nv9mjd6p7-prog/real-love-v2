@@ -1,0 +1,21 @@
+.rl-basics { width: min(100%, 44rem); margin-inline: auto; display: grid; gap: var(--rl-space-6); }
+.rl-basics__intro { display: grid; gap: var(--rl-space-2); }
+.rl-basics__intro p { margin: 0; }
+.rl-basics__step { font-size: .875rem; font-weight: 700; color: var(--rl-color-primary); }
+.rl-onboarding-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0; gap: var(--rl-space-2); }
+.rl-onboarding-stages li { border-top: 3px solid #c2c4d5; padding-top: var(--rl-space-2); display: flex; align-items: flex-start; gap: var(--rl-space-2); font-size: .75rem; line-height: 1.3; color: var(--rl-color-muted); min-width: 0; overflow-wrap: anywhere; }
+.rl-onboarding-stages li[aria-current="step"] { border-top-color: var(--rl-color-primary); color: var(--rl-color-text); font-weight: 700; }
+.rl-onboarding-stages__number { display: inline-grid; place-items: center; flex-shrink: 0; height: 1.35rem; width: 1.35rem; border-radius: 50%; background: #e6e7f6; color: var(--rl-color-primary); font-size: .75rem; }
+.rl-onboarding-stages__optional { display: block; font-weight: 400; }
+.rl-basics__form { display: grid; gap: var(--rl-space-6); }
+.rl-basics__location { display: grid; gap: var(--rl-space-4); padding: 0; margin: 0; border: none; min-width: 0; }
+.rl-basics__location legend { padding: 0; margin-bottom: var(--rl-space-2); font-weight: 700; }
+.rl-basics__location > p { margin: 0 0 var(--rl-space-2); }
+.rl-basics__summary { background: var(--rl-color-danger-tint); color: var(--rl-color-danger); border: 1px solid #e6abb3; padding: var(--rl-space-3); border-radius: var(--rl-radius-sm); font-weight: 700; }
+.rl-basics__actions { display: flex; flex-wrap: wrap; gap: var(--rl-space-3); justify-content: space-between; }
+.rl-basics__actions .rl-button { min-width: 7rem; }
+@media (max-width: 25rem) {
+  .rl-onboarding-stages li { display: block; font-size: .7rem; }
+  .rl-onboarding-stages__number { margin-bottom: var(--rl-space-2); }
+  .rl-onboarding-stages__optional { font-size: .68rem; }
+}
