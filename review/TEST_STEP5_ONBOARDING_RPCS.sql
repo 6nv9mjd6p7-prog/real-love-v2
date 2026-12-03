@@ -25,15 +25,15 @@ select id as topic_1 from public.topics where slug='step5-topic-one' \gset
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a3000000-0000-4000-8000-000000000001',true);
 
-do $
+do $$
 declare p jsonb;
 begin
   p := public.v2_my_onboarding_progress();
   if p->>'current_step' <> 'identity' or (p->>'can_activate')::boolean then
     raise exception 'B1 initial progress not correctly derived'; end if;
-end $;
+end $$;
 select public.v2_set_my_onboarding_step('interests');
-do $
+do $$
 declare p jsonb; denied boolean := false;
 begin
   p:=public.v2_my_onboarding_progress();
@@ -41,7 +41,7 @@ begin
   begin perform public.v2_set_my_onboarding_step('invalid');
   exception when invalid_parameter_value then denied:=true; end;
   if not denied then raise exception 'Invalid stage accepted'; end if;
-end $;
+end $$;
 
 do $$
 declare s jsonb; denied boolean := false;
@@ -73,7 +73,7 @@ end $$;
 select public.v2_save_my_onboarding(p_interest_ids=>array[:interest_1,:interest_2,:interest_3]::bigint[]);
 select public.v2_activate_my_onboarding();
 
-do $
+do $$
 declare p jsonb; denied boolean := false;
 begin
   p := public.v2_my_onboarding_progress();
@@ -83,7 +83,7 @@ begin
   begin perform public.v2_set_my_onboarding_step('identity');
   exception when insufficient_privilege then denied:=true; end;
   if not denied then raise exception 'Active account changed onboarding progress'; end if;
-end $;
+end $$;
 
 do $$
 declare s jsonb; denied boolean := false;
