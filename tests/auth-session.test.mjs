@@ -42,3 +42,15 @@ test("logout is origin-checked and clears both credentials", () => {
   assert.match(route, /response\.cookies\.set\(accessCookie, ""/);
   assert.match(route, /response\.cookies\.set\(refreshCookie, ""/);
 });
+
+test("expired session refresh is server-side and rotates both HttpOnly cookies", () => {
+  const route = read("src/app/api/auth/session/route.ts");
+  const cookies = read("src/lib/auth/response.ts");
+  assert.match(route, /grant_type=refresh_token/);
+  assert.match(route, /refresh_token: refresh/);
+  assert.match(route, /checkIdentity\(tokens\.access_token, config\)/);
+  assert.match(route, /response\.cookies\.set\(accessCookie, tokens\.access_token/);
+  assert.match(route, /response\.cookies\.set\(refreshCookie, tokens\.refresh_token/);
+  assert.match(route, /if \(!refresh\) return clearCookies\(request\)/);
+  assert.match(cookies, /httpOnly: true/);
+});
