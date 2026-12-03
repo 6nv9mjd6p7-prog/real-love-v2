@@ -5,7 +5,8 @@ import {
 } from "@/lib/auth/response";
 
 type Operation = "v2_my_onboarding" | "v2_onboarding_catalog" |
-  "v2_save_my_onboarding" | "v2_activate_my_onboarding";
+  "v2_save_my_onboarding" | "v2_activate_my_onboarding" |
+  "v2_my_onboarding_progress" | "v2_set_my_onboarding_step";
 
 function error(status: number, message: string) {
   return NextResponse.json({ error: message }, { status, headers: authHeaders });
