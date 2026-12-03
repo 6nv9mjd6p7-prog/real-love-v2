@@ -97,6 +97,27 @@ jobs:
           npm run typecheck 2>&1 | tee verification-logs/11-typecheck.log
           npm run build 2>&1 | tee verification-logs/12-build.log
 
+      - name: Exercise real isolated authentication journeys
+        run: |
+          set -euo pipefail
+          # Credentials remain only in runner-local memory/files; never upload or print.
+          supabase status --env --output-format text > /tmp/v2-stack.env
+          source /tmp/v2-stack.env
+          test -n "${API_URL:-}"
+          export V2_APP_ORIGIN="http://127.0.0.1:3000"
+          export MAILPIT_URL="${MAILPIT_URL:-http://127.0.0.1:54324}"
+          TEST_PUBLISHABLE_KEY="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
+          test -n "$TEST_PUBLISHABLE_KEY"
+          SUPABASE_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="$TEST_PUBLISHABLE_KEY" npm run start -- -p 3000 >/tmp/v2-next-start.log 2>&1 &
+          NEXT_PID=$!
+          trap 'kill "$NEXT_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --output /dev/null "$V2_APP_ORIGIN"; then break; fi
+            sleep 1
+          done
+          curl --fail --silent --output /dev/null "$V2_APP_ORIGIN"
+          node scripts/verify-auth-live.mjs 2>&1 | tee verification-logs/13-auth-live.log
+
       - name: Upload PostgreSQL and build evidence
         if: always()
         uses: actions/upload-artifact@v4
