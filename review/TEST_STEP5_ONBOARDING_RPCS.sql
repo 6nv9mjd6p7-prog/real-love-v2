@@ -24,6 +24,25 @@ select id as topic_1 from public.topics where slug='step5-topic-one' \gset
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','a3000000-0000-4000-8000-000000000001',true);
+
+do $
+declare p jsonb;
+begin
+  p := public.v2_my_onboarding_progress();
+  if p->>'current_step' <> 'identity' or (p->>'can_activate')::boolean then
+    raise exception 'B1 initial progress not correctly derived'; end if;
+end $;
+select public.v2_set_my_onboarding_step('interests');
+do $
+declare p jsonb; denied boolean := false;
+begin
+  p:=public.v2_my_onboarding_progress();
+  if p->>'current_step' <> 'interests' then raise exception 'Progress pointer not persisted'; end if;
+  begin perform public.v2_set_my_onboarding_step('invalid');
+  exception when invalid_parameter_value then denied:=true; end;
+  if not denied then raise exception 'Invalid stage accepted'; end if;
+end $;
+
 do $$
 declare s jsonb; denied boolean := false;
 begin
