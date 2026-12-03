@@ -104,6 +104,42 @@ async function main() {
   expectStatus(ownOnboarding, 200, "real member can read their own onboarding state");
   assert.equal((await ownOnboarding.json()).status, "onboarding");
 
+  const progress = await endpoint("/api/account/progress", { cookie: sessionCookies });
+  expectStatus(progress, 200, "authenticated member can read derived onboarding progress");
+  const initialProgress = await progress.json();
+  assert.equal(initialProgress.current_step, "identity");
+  assert.equal(initialProgress.can_activate, false);
+  assert.equal(initialProgress.interests_count, 0);
+  assert.equal(initialProgress.topics_count, 0);
+
+  const progressUpdate = await endpoint("/api/account/progress", {
+    method: "PATCH", cookie: sessionCookies, json: { step: "interests" },
+  });
+  expectStatus(progressUpdate, 200, "member can persist resumable onboarding stage");
+  assert.equal((await progressUpdate.json()).current_step, "interests");
+
+  const forgedProgress = await endpoint("/api/account/progress", {
+    method: "PATCH", cookie: sessionCookies,
+    json: { step: "identity", user_id: "00000000-0000-4000-8000-000000000000" },
+  });
+  expectStatus(forgedProgress, 400, "progress update cannot select another user");
+
+  const invalidProgress = await endpoint("/api/account/progress", {
+    method: "PATCH", cookie: sessionCookies, json: { step: "complete" },
+  });
+  expectStatus(invalidProgress, 400, "invalid progress stage rejected");
+
+  const crossOriginProgress = await endpoint("/api/account/progress", {
+    method: "PATCH", cookie: sessionCookies, json: { step: "identity" },
+    originHeader: "https://invalid.example",
+  });
+  expectStatus(crossOriginProgress, 403, "cross-origin progress updates rejected");
+
+  const resumedProgress = await endpoint("/api/account/progress", { cookie: sessionCookies });
+  assert.equal((await resumedProgress.json()).current_step, "interests");
+  console.log("PASS: progress pointer persists independently of activation eligibility");
+
+
   const forgedOwner = await endpoint("/api/account/onboarding", {
     method: "PATCH", cookie: sessionCookies,
     json: { display_name: "Test User", user_id: "00000000-0000-4000-8000-000000000000" },
