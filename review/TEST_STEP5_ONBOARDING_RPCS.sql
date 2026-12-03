@@ -72,6 +72,19 @@ begin
 end $$;
 select public.v2_save_my_onboarding(p_interest_ids=>array[:interest_1,:interest_2,:interest_3]::bigint[]);
 select public.v2_activate_my_onboarding();
+
+do $
+declare p jsonb; denied boolean := false;
+begin
+  p := public.v2_my_onboarding_progress();
+  if p->>'status' <> 'active' or p->>'current_step' <> 'interests'
+    or (p->>'can_activate')::boolean then
+    raise exception 'B1 active account progress inconsistent'; end if;
+  begin perform public.v2_set_my_onboarding_step('identity');
+  exception when insufficient_privilege then denied:=true; end;
+  if not denied then raise exception 'Active account changed onboarding progress'; end if;
+end $;
+
 do $$
 declare s jsonb; denied boolean := false;
 begin
