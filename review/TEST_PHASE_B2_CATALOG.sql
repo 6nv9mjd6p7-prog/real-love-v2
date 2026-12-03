@@ -6,7 +6,6 @@ declare
   loc_count integer;
   country_count integer;
   disallowed integer;
-  disabled_countries integer;
 begin
   select count(*),count(distinct country_code) into loc_count,country_count
   from public.general_locations;
@@ -34,9 +33,18 @@ begin
      or reference_longitude <> round(reference_longitude,3);
   if disallowed <> 0 then raise exception 'Location reference precision or status invalid'; end if;
 
-  select count(*) into disabled_countries from public.country_eligibility;
-  if disabled_countries <> 0 then
-    raise exception 'B2 source migration unexpectedly enabled registration countries';
+  -- Country controls may already have administrator-provisioned rows.
+  -- Assert new records remain disabled by default, irrespective of existing rows.
+  if not exists (
+    select 1 from pg_catalog.pg_attribute a
+    join pg_catalog.pg_class c on c.oid=a.attrelid
+    join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+    join pg_catalog.pg_attrdef d on d.adrelid=a.attrelid and d.adnum=a.attnum
+    where n.nspname='public' and c.relname='country_eligibility'
+      and a.attname='registration_enabled'
+      and pg_catalog.pg_get_expr(d.adbin,d.adrelid)='false'
+  ) then
+    raise exception 'Registration eligibility must remain disabled by default';
   end if;
 end $$;
 
