@@ -31,8 +31,9 @@ revoke all on app_private.user_perspectives from public, anon, authenticated;
 
 create function public.v2_my_perspectives()
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare v_id uuid := public.v2_onboarding_identity();
-declare v_status text;
+declare
+  v_id uuid := public.v2_onboarding_identity();
+  v_status text;
 begin
   select status into v_status from app_private.accounts where id=v_id;
   if v_status is null or v_status not in ('onboarding','active') then
