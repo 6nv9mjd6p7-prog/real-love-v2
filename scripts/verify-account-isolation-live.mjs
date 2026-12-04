@@ -96,6 +96,51 @@ async function main(){
     }});
     expect(response,200,name+' saved own private onboarding');
   }
+  // B4 optional perspectives: test real cookies and owner-only API isolation.
+  for(const member of [a,b]){
+    const start=await request('/api/account/perspectives',{cookie:member.cookie});
+    expect(start,200,'verified member reads their own optional perspectives');
+    assert.deepEqual(await start.json(),[]);
+  }
+  const threeItems=[
+    {body:'a'.repeat(300)},
+    {body:'Public candidate',visibility:'discover'},
+    {body:'Connection candidate',visibility:'connections_only'},
+  ];
+  const savedPerspectives=await request('/api/account/perspectives',{
+    method:'PUT',cookie:a.cookie,json:{items:threeItems},
+  });
+  expect(savedPerspectives,200,'three perspectives and 300 characters accepted');
+  const perspectivesA=await savedPerspectives.json();
+  assert.equal(perspectivesA.length,3);
+  assert.equal(perspectivesA[0].visibility,'private');
+  assert.equal(perspectivesA[0].body.length,300);
+  assert.equal(perspectivesA[1].visibility,'discover');
+  assert.equal(perspectivesA[2].visibility,'connections_only');
+  const failureCases=[
+    [{items:[...threeItems,{body:'Fourth'}]},'four perspectives rejected'],
+    [{items:[{body:'x'.repeat(301)}]},'301 characters rejected'],
+    [{items:[{body:'Unknown',visibility:'everyone'}]},'invalid visibility rejected'],
+    [{items:[{body:'Forged',user_id:'00000000-0000-4000-8000-000000000001'}]},'forged owner rejected'],
+  ];
+  for(const [json,label] of failureCases){
+    expect(await request('/api/account/perspectives',{method:'PUT',cookie:a.cookie,json}),400,label);
+  }
+  const afterInvalid=await request('/api/account/perspectives',{cookie:a.cookie});
+  assert.deepEqual(await afterInvalid.json(),perspectivesA,'rejected replacement must be atomic');
+  expect(await request('/api/account/perspectives',{
+    method:'PUT',cookie:a.cookie,json:{items:[{body:'Cross origin'}]},
+    originHeader:'https://untrusted.invalid',
+  }),403,'cross-origin perspective write rejected');
+  const bPerspective=await request('/api/account/perspectives',{cookie:b.cookie});
+  expect(bPerspective,200,'User B can read own optional records');
+  assert.deepEqual(await bPerspective.json(),[],'User B cannot read User A perspectives');
+  expect(await request('/api/account/perspectives',{
+    method:'PUT',cookie:b.cookie,json:{items:[{body:'Only B'}]},
+  }),200,'User B writes only own perspectives');
+  assert.equal((await (await request('/api/account/perspectives',{cookie:a.cookie})).json()).length,3);
+  console.log('PASS: B4 private defaults, 3x300 limits, atomicity and real two-user isolation');
+
   const stateA=await own(a),stateB=await own(b);
   assert.equal(stateA.date_of_birth,'2000-01-01');
   assert.equal(stateB.date_of_birth,'1999-03-11');
@@ -118,9 +163,11 @@ async function main(){
     fixture('review/SET_STEP5_TEST_ACCOUNT_STATUS.sql',{status,email:b.email});
     for(const [method,path] of [['GET','/api/account/onboarding'],['GET','/api/account/catalog'],
       ['PATCH','/api/account/onboarding'],['POST','/api/account/activate'],
-      ['GET','/api/account/progress'],['PATCH','/api/account/progress']]){
+      ['GET','/api/account/progress'],['PATCH','/api/account/progress'],
+      ['GET','/api/account/perspectives'],['PUT','/api/account/perspectives']]){
       const res=await request(path,{method,cookie:b.cookie,
-        ...(method==='PATCH'?{json:path.endsWith('/progress')?{step:'identity'}:{display_name:'Forbidden'}}:{})});
+        ...(method==='PATCH'?{json:path.endsWith('/progress')?{step:'identity'}:{display_name:'Forbidden'}}:
+          method==='PUT'?{json:{items:[{body:'Forbidden'}]}}:{})});
       expect(res,403,status+' account denied '+method+' '+path);
     }
     assert.equal((await own(a)).display_name,'Verified Member A');
