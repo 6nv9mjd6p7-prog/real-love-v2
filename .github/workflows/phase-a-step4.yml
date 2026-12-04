@@ -98,6 +98,11 @@ jobs:
           set -o pipefail
           psql -X -v ON_ERROR_STOP=1 "$LOCAL_DATABASE_URL" -f review/TEST_PHASE_B4_PERSPECTIVES.sql 2>&1 | tee verification-logs/17-b4-private-perspectives.log
 
+      - name: Verify Phase B4 concurrent atomic replacements
+        run: |
+          set -o pipefail
+          bash review/RUN_PHASE_B4_CONCURRENCY_TEST.sh 2>&1 | tee verification-logs/18-b4-concurrent-replacement.log
+
       - name: Install exactly from committed lockfile
         run: |
           set -o pipefail
