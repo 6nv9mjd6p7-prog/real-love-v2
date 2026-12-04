@@ -6,7 +6,8 @@ import {
 
 type Operation = "v2_my_onboarding" | "v2_onboarding_catalog" |
   "v2_save_my_onboarding" | "v2_activate_my_onboarding" |
-  "v2_my_onboarding_progress" | "v2_set_my_onboarding_step";
+  "v2_my_onboarding_progress" | "v2_set_my_onboarding_step" |
+  "v2_my_perspectives" | "v2_replace_my_perspectives";
 
 function error(status: number, message: string) {
   return NextResponse.json({ error: message }, { status, headers: authHeaders });
