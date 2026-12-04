@@ -21,7 +21,17 @@ select pg_sleep(2);
 commit;
 SQL
 first_pid=$!
-sleep 0.7
+# Start session B only after A has completed its first replacement and holds
+# the account-row lock during pg_sleep. Avoid timing assumptions in CI runners.
+for attempt in $(seq 1 30); do
+  if grep -q 'First writer second' /tmp/real-love-b4-first.log; then break; fi
+  sleep 0.1
+done
+if ! grep -q 'First writer second' /tmp/real-love-b4-first.log; then
+  wait "$first_pid" || true
+  echo "FAIL: first writer did not acquire the account lock"
+  exit 1
+fi
 
 # Second real PostgreSQL session must wait for the first account lock,
 # then replace the entire set. The final set cannot interleave records.
