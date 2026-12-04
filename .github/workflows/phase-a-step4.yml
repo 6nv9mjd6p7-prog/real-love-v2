@@ -93,6 +93,11 @@ jobs:
           set -o pipefail
           psql -X -v ON_ERROR_STOP=1 "$LOCAL_DATABASE_URL" -f review/TEST_PHASE_B2_CATALOG.sql 2>&1 | tee verification-logs/16-b2-location-catalog.log
 
+      - name: Verify Phase B4 private perspectives and owner isolation
+        run: |
+          set -o pipefail
+          psql -X -v ON_ERROR_STOP=1 "$LOCAL_DATABASE_URL" -f review/TEST_PHASE_B4_PERSPECTIVES.sql 2>&1 | tee verification-logs/17-b4-private-perspectives.log
+
       - name: Install exactly from committed lockfile
         run: |
           set -o pipefail
