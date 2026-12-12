@@ -36,7 +36,7 @@ export default function AccountPage() {
         {status === "error" && <p role="alert">Session service unavailable. Try again.</p>}
         {status === "signed-out" && <p>You are signed out. <Link href="/login">Sign in</Link></p>}
         {status === "signed-in" && <>
-          <p><Link href="/onboarding">Open your profile setup</Link></p>
+          <p><Link href="/profile">My profile</Link> · <Link href="/onboarding">Profile setup</Link></p>
           <button className="auth-action" type="button" onClick={() => { void logout(); }}>Sign out</button>
         </>}
       </div>

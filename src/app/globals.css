@@ -49,3 +49,13 @@ p { line-height: 1.6; }
 .controls { margin-top:.8rem; }
 .controls button[type=submit] { flex:auto; }
 @media(max-width:560px){.page-shell{padding:.6rem;grid-template-columns:minmax(0,1fr)}.controls button{flex:auto}}
+
+.profile-owner { overflow-wrap:anywhere; }
+.profile-owner button[aria-pressed="true"] { background:#593966; color:white; }
+.profile-owner .profile-block { padding:1.25rem 0; border-top:1px solid #e8e4ec; }
+.profile-owner h2 { font:normal 1.6rem/1.25 Georgia,serif; }
+.profile-owner h3 { font-weight:600; }
+.profile-owner small { display:block; color:#654571; }
+.profile-block button { margin-top:.9rem; }
+.interest-tags { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0; }
+.interest-tags li { padding:.38rem .8rem; background:#f2ecf6; color:#593966; border-radius:1.4rem; }

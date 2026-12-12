@@ -136,7 +136,7 @@ export default function Onboarding(){
   return <main id="main-content" className="page-shell">
     <section className="intro setup" aria-busy={busy}>
       <div className="setup-bar"><strong>Real Love</strong><Link href="/account">Account</Link></div>
-      {active?<><h1 tabIndex={-1} ref={heading}>Your profile is ready.</h1><p>Your account is active. Discovery is not open yet.</p></>:
+      {active?<><h1 tabIndex={-1} ref={heading}>Your profile is ready.</h1><p>Your account is active. Discovery is not open yet.</p><Link href="/profile">View my profile</Link></>:
       !catalog||!draft?(!message&&<p role="status">Opening your saved profile…</p>):
       <>
         <p className="eyebrow">Step {step+1} of 4 · {step<2?"Required":"Optional"}</p>
