@@ -20,3 +20,32 @@ p { line-height: 1.6; }
 .form-help { margin: 0 0 .35rem; font-size: .875rem; color: #535769; }
 .form-error { color: #941d2c; }
 .form-success { color: #136a3e; }
+
+/* Account and onboarding surfaces */
+.page-shell { background: linear-gradient(135deg,#faf5ef,#f4eff9 52%,#fcfafa); color:#30263a; }
+.page-shell .intro { border:1px solid #e8e4ec; border-radius:1.5rem; background:white; padding:clamp(1.1rem,4vw,2.6rem); min-width:0; }
+.intro h1 { font:normal clamp(2rem,4.5vw,2.8rem)/1.14 Georgia,serif; margin:.8rem 0 1.1rem; }
+.intro .eyebrow,.intro a { color:#833957; }
+.intro a { text-decoration:underline; text-underline-offset:3px; }
+.intro p { margin-block:.55rem; }
+.intro .auth-action,.intro .auth-form button,.setup button { border-radius:.85rem; min-height:44px; font-weight:600; background:#593966; color:white; cursor:pointer; padding:.65rem 1rem; }
+.setup-bar,.controls,.options { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; }
+.setup-bar { justify-content:space-between; margin-bottom:1.6rem; }
+.setup-bar strong { font: bold 1.6rem Georgia,serif; letter-spacing:-.04em; }
+.setup progress { accent-color:#8d4774; width:100%; height:.5rem; display:block; }
+.setup fieldset { min-width:0; }
+.step-content,.thought { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
+.setup label,.setup legend { display:block; font-weight:600; }
+.setup legend { margin-bottom:.6rem; }
+.setup input:not([type=checkbox]),.setup textarea,.setup select { display:block; width:100%; min-width:0; background:white; padding:.75rem; margin-top:.35rem; border:1px solid #a498ac; border-radius:.85rem; font-size:1rem; font-weight:400; min-height:46px; }
+.setup textarea { min-height:7rem; }
+.setup .options label { border:1px solid #d8cfdf; border-radius:1.2rem; display:flex; align-items:center; gap:.6rem; padding:.62rem .88rem; min-height:46px; font-weight:400; cursor:pointer; }
+.setup .options label:has(:checked) { background:#f2ecf6; border-color:#704484; }
+.setup input[type=checkbox] { width:1.15rem; height:1.15rem; flex:none; accent-color:#593966; }
+.preferences { flex-direction:column; align-items:stretch; }
+.setup button[type=button] { background:#f2ecf6; color:#593966; }
+.setup button:disabled { opacity:.64; cursor:default; }
+.setup [role=alert] { color:#962348; margin-top:1rem; }
+.controls { margin-top:.8rem; }
+.controls button[type=submit] { flex:auto; }
+@media(max-width:560px){.page-shell{padding:.6rem;grid-template-columns:minmax(0,1fr)}.controls button{flex:auto}}

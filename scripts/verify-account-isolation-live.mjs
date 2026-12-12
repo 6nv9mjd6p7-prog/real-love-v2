@@ -96,6 +96,33 @@ async function main(){
     }});
     expect(response,200,name+' saved own private onboarding');
   }
+  // Communication settings belong only to the signed-in account.
+  const comm='/api/account/communication';
+  const preference='Ask before offering advice.';
+  const savePreferences=(json)=>request(comm,{method:'PUT',cookie:a.cookie,json});
+  const preferencesOf=async member=>{
+    const response=await request(comm,{cookie:member.cookie});
+    expect(response,200,'owner reads communication choices');
+    return response.json();
+  };
+  const none={choices:[],visibility:'private'};
+  expect(await request(comm),401,'anonymous preferences denied');
+  assert.deepEqual(await preferencesOf(a),none);
+  expect(await savePreferences({choices:[preference]}),200,'optional communication saved');
+  assert.deepEqual(await preferencesOf(a),{choices:[preference],visibility:'private'});
+  assert.deepEqual(await preferencesOf(b),none);
+  expect(await savePreferences({choices:[preference],visibility:'connections_only'}),200,'group audience updated');
+  expect(await savePreferences({choices:[preference]}),200,'preserve existing audience');
+  for (const invalid of [{choices:['unknown']},{choices:[preference,preference]},
+      {choices:[],user_id:'00000000-0000-4000-8000-000000000001'},{choices:[],visibility:'public'}]){
+    expect(await savePreferences(invalid),400,'invalid preferences rejected');
+  }
+  expect(await request(comm,{method:'PUT',json:{choices:[]},cookie:a.cookie,
+    originHeader:'https://untrusted.invalid'}),403,'cross-origin preferences denied');
+  assert.deepEqual(await preferencesOf(a),{choices:[preference],visibility:'connections_only'});
+  expect(await savePreferences({choices:[]}),200,'clearing preferences removes the group');
+  assert.deepEqual(await preferencesOf(a),none);
+
   // B4 optional perspectives: test real cookies and owner-only API isolation.
   for(const member of [a,b]){
     const start=await request('/api/account/perspectives',{cookie:member.cookie});
@@ -164,10 +191,10 @@ async function main(){
     for(const [method,path] of [['GET','/api/account/onboarding'],['GET','/api/account/catalog'],
       ['PATCH','/api/account/onboarding'],['POST','/api/account/activate'],
       ['GET','/api/account/progress'],['PATCH','/api/account/progress'],
-      ['GET','/api/account/perspectives'],['PUT','/api/account/perspectives']]){
+      ['GET','/api/account/perspectives'],['PUT','/api/account/perspectives'],['GET',comm],['PUT',comm]]){
       const res=await request(path,{method,cookie:b.cookie,
         ...(method==='PATCH'?{json:path.endsWith('/progress')?{step:'identity'}:{display_name:'Forbidden'}}:
-          method==='PUT'?{json:{items:[{body:'Forbidden'}]}}:{})});
+          method==='PUT'?{json:path===comm?{choices:[preference]}:{items:[{body:'Forbidden'}]}}:{})});
       expect(res,403,status+' account denied '+method+' '+path);
     }
     assert.equal((await own(a)).display_name,'Verified Member A');
